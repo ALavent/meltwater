@@ -4,7 +4,7 @@ A pass-and-play strategy game for 2–4 players on one device. Everyone secretly
 
 ## Play
 
-Open `index.html` in a browser. There is nothing to install or build.
+Open `index.html` in a browser. There is nothing to install or build. New players can tap **Learn in one minute** for a hands-on lesson.
 
 ## How to play
 
@@ -15,6 +15,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 1. Choose 2–4 players and type in your names.
 2. The game secretly gives each player two farms. You see yours only on your own turn, and another player may share one.
 3. Everyone starts with four stones, which must last the whole game.
+
+**Quick or full game:** these rules describe a full game of 15 rounds. A quick game has 9 rounds and three stones each. It starts with four drops already on the mountain, and the last one leaves the spring in round 4.
 
 ### Each round
 

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;700;900&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0f3d4c;--deep:#092a36;--ink:#f4fbfc;--go:#ffb38a;--water:#4fd8ff}
+:root{color-scheme:dark;--bg:#0f3d4c;--deep:#092a36;--ink:#f4fbfc;--go:#ffb38a;--water:#4fd8ff;--dot:#ffb38a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
@@ -19,7 +19,7 @@ h2{font:400 26px/1.15 "Alfa Slab One",Georgia,serif;margin:0 0 8px}
 h2:focus{outline:none}
 p{margin:0 0 12px}
 main{display:grid;gap:18px;padding-bottom:40px}
-#board{width:100%;max-width:600px;margin:auto}
+#board{width:100%;max-width:600px;margin:0 auto}
 #grid{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--deep);border-radius:12px 12px 0 0;overflow:hidden}
 .tile{position:relative;height:clamp(46px,9vw,64px);border:2px solid var(--deep);border-radius:9px;padding:0;font:900 19px "Nunito Sans",sans-serif;display:grid;place-items:center}
 button.tile:not([aria-disabled=true]){cursor:pointer}
@@ -32,11 +32,11 @@ button.tile:not([aria-disabled=true]){cursor:pointer}
 #paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #paths path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 #drops{position:absolute;inset:0;pointer-events:none}
-#drops i{position:absolute;width:18px;height:18px;margin:-9px;background:var(--water);border:3px solid #fff;border-radius:50% 0 50% 50%;transform:rotate(-45deg);box-shadow:0 2px 5px #0007;transition:left .6s,top .6s}
+#drops i{position:absolute;width:22px;height:22px;margin:-11px;background:var(--water);border:2px solid #fff;border-radius:50% 0 50% 50%;transform:rotate(-45deg);box-shadow:0 2px 5px #0007;transition:left .6s,top .6s}
 #farms{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#173f22;border-radius:0 0 12px 12px;overflow:hidden;text-align:center;font-size:13px;line-height:1.25}
 #farms div{padding:4px 1px 6px;border:2px solid transparent}
 #farms .mine{background:#ffe08a;color:#2a2205;border-radius:9px}
-#farms svg{display:block;width:100%;height:38px}
+#farms svg{display:block;width:100%;height:46px}
 #farms b{display:block;font-size:15px}
 #panel{background:var(--deep);border-radius:12px;padding:18px}
 .btn,input{min-height:46px;border-radius:9px;font:700 16px "Nunito Sans",sans-serif}
@@ -56,20 +56,50 @@ li{padding:7px 0;border-top:1px solid #2c5c6b;overflow-wrap:anywhere}
 #rules{background:#164f61;border-radius:12px;padding:6px 18px}
 summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}
 #rules li{list-style:disc;border:0;padding:2px 0}#rules ul{padding-left:20px}
-@media(min-width:860px){main{grid-template-columns:minmax(0,600px) minmax(0,1fr);align-items:start}#board{grid-row:span 2}}
-@media(prefers-reduced-motion:reduce){#drops i{transition:none}}
+.tools{display:flex;gap:8px;justify-content:end}
+@media(max-width:600px){.tools .btn{padding:6px 10px;font-size:14px}}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3s ease-in both}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.trophy{display:block;width:104px;margin:0 auto 8px;animation:pop .6s both}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}}
+.bar{height:12px;border-radius:6px;background:#8883;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;animation:grow .9s both}
+@keyframes grow{from{width:0}}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots i{width:10px;height:10px;border-radius:50%;background:#8886}.dots .on{background:var(--dot)}
+@keyframes glow{50%{outline-color:#fff0}}
+body{display:flex;flex-direction:column;min-height:100vh}header,main{width:100%;margin-block:0}
+#valley{margin-top:auto;flex:none;display:block;width:100%;height:150px}
+.tile{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Cg fill='none' stroke='%232b120a' stroke-opacity='.16' stroke-width='2'%3E%3Cpath d='M0 17q22-7 45 0t45 0M0 43q22 7 45 0t45 0'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.16'%3E%3Ccircle cx='66' cy='30' r='3'/%3E%3Ccircle cx='34' cy='53' r='2'/%3E%3Ccircle cx='78' cy='9' r='2'/%3E%3C/g%3E%3C/svg%3E")}
+.tile.snow{background-image:none;overflow:hidden}.tile.snow svg{width:100%;height:100%;grid-area:1/1}.tile.snow span{grid-area:1/1;z-index:1}
+.tile.peak::before{content:"";position:absolute;inset:0 0 auto;height:9px;border-radius:7px 7px 50% 50%;background:#f4fcfd}
+.tile.bed{background-image:linear-gradient(#17617d,#1f7fa3)}
+.tile.hit{animation:thud .45s}
+@keyframes thud{0%{transform:translateY(-9px)}60%{transform:translateY(3px)}}
+.tile.glow{outline:4px solid #fff;outline-offset:-4px;animation:glow 1s infinite}
+#paths .run{animation:run .9s linear infinite}
+@keyframes run{to{stroke-dashoffset:-12}}
+#drops i::before{content:"";position:absolute;inset:0;transform:rotate(45deg);background:radial-gradient(circle at 30% 50%,#06222c 1.6px,transparent 2px),radial-gradient(circle at 72% 50%,#06222c 1.6px,transparent 2px)}
+#farms .got svg{animation:thud .5s .9s both}
+@media(min-width:860px){main{grid-template-columns:minmax(0,600px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}#board{grid-row:span 2}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg id="sky" viewBox="0 0 1200 270" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-<defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc9a3"/><stop offset="1" stop-color="#ffe7c9"/></linearGradient></defs>
-<path fill="url(#dawn)" d="M0 0h1200v270H0z"/><circle cx="880" cy="86" r="34" fill="#fff4df"/>
-<path fill="#b9d8dc" d="M0 170Q90 110 170 128T330 92L450 150 590 78 740 160 900 108 1060 150 1200 96V270H0z"/>
+<defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb48c"/><stop offset=".7" stop-color="#ffe3c0"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#fff8e6"/><stop offset=".3" stop-color="#fff1cf"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></radialGradient>
+<linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a9cfd6"/><stop offset="1" stop-color="#d9dccb"/></linearGradient></defs>
+<path fill="url(#dawn)" d="M0 0h1200v270H0z"/><circle cx="880" cy="92" r="130" fill="url(#sun)"/>
+<g id="clouds" fill="#fff" opacity=".75"><path d="M380 78q4-20 26-16 12-18 32-6 24-4 26 22zM520 46q4-16 22-12 10-14 27-4 20-3 22 16zM690 84q4-18 24-14 11-16 29-5 22-4 24 19z"/></g>
+<path fill="url(#far)" d="M0 170Q90 110 170 128T330 92L450 150 590 78 740 160 900 108 1060 150 1200 96V270H0z"/>
 <path fill="#5a9dad" d="M0 205 140 150 270 190 430 112 600 200 780 128 930 192 1090 138 1200 180V270H0z"/>
-<path fill="#eefafc" d="M430 112 375 139 405 135 428 152 452 136 492 144zM780 128 722 152 757 149 780 164 804 148 835 151zM1090 138 1042 153 1073 153 1092 164 1112 151 1132 150z"/>
-<path fill="#0f3d4c" d="M0 232Q150 190 310 218T620 212T920 220T1200 200V271H0z"/>
+<path fill="#3f8092" d="M430 112 600 200 640 250H470L452 170zM780 128 930 192 950 250H810L800 180zM1090 138 1200 180V250H1110zM140 150 270 190 290 250H160z"/>
+<path fill="#f4fcfd" d="M430 112 375 139 405 135 428 152 452 136 492 144zM780 128 722 152 757 149 780 164 804 148 835 151zM1090 138 1042 153 1073 153 1092 164 1112 151 1132 150z"/>
+<path fill="#1f5b6c" d="M0 226Q150 186 310 212T620 206T920 214T1200 192V271H0z"/><g id="pines" fill="#123f4d"></g>
+<path fill="#0f3d4c" d="M0 244Q150 214 310 236T620 230T920 238T1200 222V271H0z"/>
 </svg>
-<header><h1>Meltwater</h1><button class="btn" id="quit" hidden>Quit game</button></header>
+<header><h1>Meltwater</h1><div class="tools"><button class="btn" id="mute">Sound on</button><button class="btn" id="quit" hidden>Quit game</button></div></header>
 <main>
 <section id="board" aria-label="Mountain">
 <div id="grid"><svg id="paths" viewBox="0 0 70 60" preserveAspectRatio="none" aria-hidden="true"></svg><div id="drops" aria-hidden="true"></div></div>
@@ -79,29 +109,37 @@ summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:
 <details id="rules"><summary>How to play</summary>
 <ul>
 <li>You hold two secret farm contracts. Another player may share one.</li>
-<li>Each round everyone secretly picks one tile: dig it (height −1) or place a stone (height +2). You have four stones for the whole game.</li>
+<li>Each round everyone secretly picks one tile: dig it (height −1) or place a stone (height +2). You have four stones for the whole game, or three in a quick game.</li>
 <li>All changes are revealed and applied together. Then every drop moves down one row, to the lowest of the three tiles below it. Ties go straight, then left.</li>
 <li>Water wears away 1 height from each tile it enters, so routes tend to repeat. The bottom row is the exception: a drop leaves silt there, raising it by 1.</li>
-<li>A new drop leaves the spring in rounds 1 to 10 and takes five more rounds to reach a farm. The game ends after round 15.</li>
+<li>A new drop leaves the spring in rounds 1 to 10 and takes five more rounds to reach a farm. A full game ends after round 15.</li>
 <li>Each drop on your farms is worth 1 point. A fourth drop floods the farm, making it worth 0 to everyone.</li>
+<li>A quick game has 9 rounds and 3 stones each. It starts with four drops already on the mountain, and the last one leaves the spring in round 4.</li>
 <li>Highest score wins. Ties go to whoever has more stones left.</li>
 <li>Dashed lines show where drops will go if nothing else changes. While you plan, they include your own move.</li>
 </ul></details>
 </main>
+<svg id="valley" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#17505f" d="M0 60Q200 10 420 52T860 40T1200 56V150H0z"/><path fill="#1d5a3a" d="M0 92Q260 50 560 86T1200 78V150H0z"/>
+<path fill="#4fd8ff" d="M610 84q-60 16-10 30t-50 36h110q40-22-6-38t2-28z"/><path fill="#9cecff" d="M622 88q-30 14 4 26t-22 36h16q34-20 4-38t8-24z"/>
+<path fill="#b8452f" d="M250 84h74v38h-74z"/><path fill="#7c2a1c" d="m240 86 47-34 47 34z"/><path fill="#ffe08a" d="M276 98h22v24h-22z"/><path fill="#fff" d="M280 66h14v10h-14z"/>
+<g fill="#f2b632"><path d="M760 130v-22h3v22z"/><ellipse cx="761.5" cy="105" rx="4" ry="10"/><path d="M774 130v-22h3v22z"/><ellipse cx="775.5" cy="102" rx="4" ry="10"/><path d="M788 130v-22h3v22z"/><ellipse cx="789.5" cy="108" rx="4" ry="10"/><path d="M802 130v-22h3v22z"/><ellipse cx="803.5" cy="105" rx="4" ry="10"/><path d="M816 130v-22h3v22z"/><ellipse cx="817.5" cy="102" rx="4" ry="10"/><path d="M830 130v-22h3v22z"/><ellipse cx="831.5" cy="108" rx="4" ry="10"/><path d="M844 130v-22h3v22z"/><ellipse cx="845.5" cy="105" rx="4" ry="10"/><path d="M858 130v-22h3v22z"/><ellipse cx="859.5" cy="102" rx="4" ry="10"/><path d="M872 130v-22h3v22z"/><ellipse cx="873.5" cy="108" rx="4" ry="10"/><path d="M886 130v-22h3v22z"/><ellipse cx="887.5" cy="105" rx="4" ry="10"/><path d="M900 130v-22h3v22z"/><ellipse cx="901.5" cy="102" rx="4" ry="10"/><path d="M914 130v-22h3v22z"/><ellipse cx="915.5" cy="108" rx="4" ry="10"/><path d="M928 130v-22h3v22z"/><ellipse cx="929.5" cy="105" rx="4" ry="10"/><path d="M942 130v-22h3v22z"/><ellipse cx="943.5" cy="102" rx="4" ry="10"/><path d="M956 130v-22h3v22z"/><ellipse cx="957.5" cy="108" rx="4" ry="10"/><path d="M970 130v-22h3v22z"/><ellipse cx="971.5" cy="105" rx="4" ry="10"/><path d="M984 130v-22h3v22z"/><ellipse cx="985.5" cy="102" rx="4" ry="10"/><path d="M998 130v-22h3v22z"/><ellipse cx="999.5" cy="108" rx="4" ry="10"/></g><path fill="#14442b" d="M0 128Q300 104 640 126T1200 118V150H0z"/></svg>
 
 <script id="logic">
 const W=7,H=6,ROUNDS=15,WATER=10,SPRING=3,FULL=3;
 
-function newGame(names,rnd=Math.random){
+// Quick games start with four drops already on their way down.
+function newGame(names,quick=false,rnd=Math.random){
   let hands;
   do{
     const deck=[...Array(W*2).keys()].map(i=>i%W);
     for(let i=deck.length-1;i;i--){const j=Math.floor(rnd()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
     hands=names.map((_,i)=>deck.slice(i*2,i*2+2).sort());
   }while(hands.some(h=>h[0]===h[1]));
-  return {round:1,phase:'talk',turn:0,plans:[],drops:[],farms:Array(W).fill(0),
+  const g={quick,rounds:quick?9:ROUNDS,water:quick?4:WATER,next:1,round:1,phase:'talk',turn:0,plans:[],drops:[],farms:Array(W).fill(0),
     h:Array.from({length:H},()=>Array.from({length:W},()=>3+Math.floor(rnd()*4))),
-    players:names.map((name,i)=>({name,farms:hands[i],stones:4}))};
+    players:names.map((name,i)=>({name,farms:hands[i],stones:quick?3:4}))};
+  if(quick)for(let i=0;i<4;i++)flow(g,true);
+  return g;
 }
 // Sum every change before clamping, so the order of players never matters.
 function applyPlans(g,plans){
@@ -120,14 +158,14 @@ function flow(g,enter){
   }
   const landed=g.drops.filter(d=>d.r===H-1);
   g.drops=g.drops.filter(d=>d.r<H-1);
-  if(enter)g.drops.push({id:g.round,r:0,c:SPRING});
+  if(enter)g.drops.push({id:g.next++,r:0,c:SPRING});
   return landed;
 }
 function forecast(g,plans=[]){
   const s=structuredClone(g),paths={};
   applyPlans(s,plans);
   for(const d of s.drops)paths[d.id]=[[d.r,d.c]];
-  let enter=s.round<=WATER;
+  let enter=s.round<=s.water;
   while(s.drops.length||enter){
     const landed=flow(s,enter);enter=false;
     for(const d of [...landed,...s.drops])(paths[d.id]??=[]).push([d.r,d.c]);
@@ -145,44 +183,70 @@ function winners(g){
 {
 const $=id=>document.getElementById(id),KEY='meltwater-v1';
 const COL=['#b3246b','#5b34c9','#0a6b45','#b33c08'];
+const TROPHY='<svg class="trophy" viewBox="0 0 100 92" aria-hidden="true"><path fill="none" stroke="#d99a16" stroke-width="7" d="M27 20H10q0 26 22 28M73 20h17q0 26-22 28"/><path fill="#f7c33b" d="M24 8h52v22q0 32-26 34-26-2-26-34z"/><path fill="#ffe08a" d="M31 8h10v46q-10-8-10-24z"/><path fill="#d99a16" d="M44 62h12v12H44z"/><path fill="#7a4a1f" d="M28 74h44v14H28z"/></svg>';
+let sound=true,ac=null;
+try{sound=localStorage.getItem('sound')!=='off'}catch{}
+function tone(f,to=f,len=.12,type='sine',at=0,vol=.14){
+  if(!sound)return;
+  try{
+    ac??=new AudioContext();if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime+at,o=ac.createOscillator(),v=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+    v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len);
+  }catch{}
+}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,i===3?.6:.16,'triangle',i*.14));
+function confetti(colors){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
+  box.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${colors[i%colors.length]};animation-delay:${Math.random()*.9}s;animation-duration:${2+Math.random()*1.6}s"></i>`).join('');
+  document.body.append(box);setTimeout(()=>box.remove(),5000);
+}
+const showMute=()=>{$('mute').textContent=sound?'Sound on':'Sound off';$('mute').setAttribute('aria-pressed',sound)};
+$('mute').addEventListener('click',()=>{sound=!sound;try{localStorage.setItem('sound',sound?'on':'off')}catch{}showMute();tone(520,780)});
+showMute();
+$('pines').innerHTML=Array.from({length:60},(_,i)=>{const x=i*20+i*i%13,h=20+i*7%15,y=232-10*Math.sin(x/95);return `<path d="M${x} ${y-h}l8 ${h*.45}h-4l7 ${h*.55}h-22l7-${h*.55}h-4z"/>`}).join('');
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const badge=i=>`<span class="badge" style="background:${COL[i]}">${i+1}</span>`;
 const farmNames=p=>p.farms.map(f=>f+1).join(' and ');
-let g=null,pick=null,stone=false,timer=0,left=30,names=['Player 1','Player 2','Player 3','Player 4'],count=2,asked=false;
+let g=null,pick=null,stone=false,timer=0,left=30,names=['Player 1','Player 2','Player 3','Player 4'],count=2,asked=false,quick=true,tut=null,busy=false;
 const demo=newGame(['a','b']);
 
 try{
   const s=JSON.parse(localStorage.getItem(KEY));
-  if(s){g=s.g;names=s.names;count=s.count;if(g?.phase==='plan')g.phase='pass'}
+  if(s){g=s.g;names=s.names;count=s.count;quick=s.quick??true;
+    if(g){g.rounds??=ROUNDS;g.water??=WATER;g.next??=100} // games saved before quick mode
+    if(g?.phase==='plan')g.phase='pass'}
 }catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({g,names,count}))}catch{}};
+const save=()=>{if(tut===null)try{localStorage.setItem(KEY,JSON.stringify({g,names,count,quick}))}catch{}};
 
 function farmArt(n){
-  if(n>FULL)return `<svg viewBox="0 0 60 38" aria-hidden="true"><path fill="#b8452f" d="M18 20 30 9l12 11v6H18z"/><path fill="#4fd8ff" d="M0 23q8-6 15 0t15 0 15 0 15 0v15H0z"/></svg>`;
-  const stalk=i=>{const x=12+i*18;return i<n
+  if(n>FULL)return `<svg viewBox="0 -8 60 46" aria-hidden="true"><path fill="#b8452f" d="M18 20 30 9l12 11v6H18z"/><path fill="#4fd8ff" d="M0 23q8-6 15 0t15 0 15 0 15 0v15H0z"/></svg>`;
+  const stalk=i=>{const x=8+i*13;return i<n
     ?`<path stroke="#f2b632" stroke-width="3" fill="none" d="M${x} 31V9m0 9q-8-1-7-8m7 8q8-1 7-8m-7 16q-8-1-7-8m7 8q8-1 7-8"/>`
     :`<path stroke="#79b767" stroke-width="2.5" fill="none" d="M${x} 31v-6q-5 0-5-4m5 4q5 0 5-4"/>`};
-  return `<svg viewBox="0 0 60 38" aria-hidden="true"><path fill="#6b3d22" d="M0 30q30-5 60 0v8H0z"/>${[0,1,2].map(stalk).join('')}</svg>`;
+  return `<svg viewBox="0 -8 60 46" aria-hidden="true"><path fill="#b8452f" d="M42 10h13v18H42z"/><path fill="#7c2a1c" d="m40 11 8.5-8 8.5 8z"/><path fill="#ffe08a" d="M46 18h5v10h-5z"/><path fill="#6b3d22" d="M0 30q30-5 60 0v8H0z"/><path stroke="#4a2813" stroke-width="1.5" fill="none" d="M0 34q30-5 60 0"/>${[0,1,2].map(stalk).join('')}</svg>`;
 }
 const myPlan=()=>pick&&{...pick,stone,who:g.turn};
 
-function drawBoard(){
-  const s=g||demo,plan=g?.phase==='plan',mine=plan?myPlan():null,focus=document.activeElement?.id;
+function drawBoard(landed=[]){
+  const s=g||demo,step=tut===null?null:STEPS[tut],plan=g?.phase==='plan',mine=plan?myPlan():null,focus=document.activeElement?.id;
   const shown=g?.phase==='reveal'||g?.phase==='talk'||g?.phase==='end'?g.plans:mine?[mine]:[];
   document.querySelectorAll('.tile').forEach(t=>t.remove());
   $('paths').insertAdjacentHTML('beforebegin',s.h.map((row,r)=>row.map((h,c)=>{
-    if(!r)return `<div class="tile snow" style="color:#092a36;font-size:13px">${c===SPRING?'Spring':''}</div>`;
-    const t=Math.min(h,9)/9,who=shown.filter(p=>p.r===r&&p.c===c);
-    return `<button class="tile${mine&&who.length?' pick':''}" id="t${r}-${c}" data-r="${r}" data-c="${c}" aria-disabled="${!plan}" ${plan?'':'tabindex="-1"'} aria-label="Row ${r}, column ${c+1}, height ${h}"
-      style="background:color-mix(in oklab,#f6dfb4 ${t*100}%,#6a2f22);color:${h>4?'#2b120a':'#fff'};box-shadow:inset 0 -${2+Math.min(h,9)}px 0 #2b120a55">${h}<span class="who">${who.map(p=>`<span class="badge" style="background:${COL[p.who]}">${who.length>1?(p.stone?'+':'−'):p.stone?'+2':'−1'}</span>`).join('')}</span></button>`;
+    if(!r)return `<div class="tile snow" style="color:#092a36;font-size:13px"><svg viewBox="0 0 60 50" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${c===SPRING?'<path fill="#a9dcec" d="M4 50Q6 8 30 6t26 44z"/><path fill="#1a6d8c" d="M16 50q0-28 14-30 14 2 14 30z"/>':`<path fill="#cfe6ec" d="M0 38q30-12 60 0v12H0z"/><path fill="#2f6f5b" d="m${16+c*3} ${12+c%3*4} 9 14h-4l7 12H${4+c*3}l7-12h-4z"/>`}</svg>${c===SPRING?'<span style="background:#e9f6fa;border-radius:4px;padding:0 3px">Spring</span>':''}</div>`;
+    const lit=step?.tile&&step.tile[0]===r&&step.tile[1]===c,on=plan||lit,t=Math.min(h,9)/9,who=shown.filter(p=>p.r===r&&p.c===c);
+    return `<button class="tile${mine&&who.length?' pick':''}${lit?' glow':''}${h>6?' peak':h<1?' bed':''}${g?.phase==='reveal'&&who.length?' hit':''}" id="t${r}-${c}" data-r="${r}" data-c="${c}" aria-disabled="${!on}" ${on?'':'tabindex="-1"'} aria-label="Row ${r}, column ${c+1}, height ${h}"
+      style="background-color:color-mix(in oklab,#f6dfb4 ${t*100}%,#6a2f22);color:${h>4?'#2b120a':'#fff'};box-shadow:inset 0 -${2+Math.min(h,9)}px 0 #2b120a55">${h}<span class="who">${who.map(p=>`<span class="badge" style="background:${COL[p.who]}">${who.length>1?(p.stone?'+':'−'):p.stone?'+2':'−1'}</span>`).join('')}</span></button>`;
   }).join('')).join(''));
   const f=g&&g.phase!=='end'?forecast(g,mine?[mine]:[]):{paths:{}};
   $('paths').innerHTML=Object.values(f.paths).map(p=>{
     const d='M'+p.map(([r,c])=>`${c*10+5} ${r*10+5}`).join('L');
-    return `<path d="${d}" stroke="#06222c" stroke-width="6" opacity=".55"/><path d="${d}" stroke="#4fd8ff" stroke-width="3" stroke-dasharray="6 6"/>`;
+    return `<path d="${d}" stroke="#06222c" stroke-width="6" opacity=".55"/><path d="${d}" stroke="#4fd8ff" stroke-width="3" class="run" stroke-dasharray="6 6"/>`;
   }).join('');
-  const me=plan?g.players[g.turn].farms:[];
-  $('farms').innerHTML=s.farms.map((n,i)=>`<div class="${me.includes(i)?'mine':''}">${farmArt(n)}<b>${i+1}</b>${n>FULL?'Flooded':n+' of 3'}${me.includes(i)?'<br>Yours':''}</div>`).join('');
+  const me=plan?g.players[g.turn].farms:tut!==null?[4]:[];
+  $('farms').innerHTML=s.farms.map((n,i)=>`<div class="${me.includes(i)?'mine':''}${landed.some(d=>d.c===i)?' got':''}">${farmArt(n)}<b>${i+1}</b>${n>FULL?'Flooded':n+' of 3'}${me.includes(i)?'<br>Yours':''}</div>`).join('');
   if(focus?.startsWith('t')&&$(focus))$(focus).focus();
 }
 function drawDrops(landed=[]){
@@ -193,17 +257,31 @@ function drawDrops(landed=[]){
     if(!el){el=document.createElement('i');el.id='d'+d.id;box.append(el)}
     el.style.left=(d.c+.5)/W*100+'%';el.style.top=(d.r+.5)/H*100+'%';
   }
+  // Landed drops slide on into the farm below the grid.
+  if(landed?.length)setTimeout(()=>landed.forEach(d=>{const el=$('d'+d.id);if(el)el.style.top='108%'}),650);
 }
 const stoneList=()=>`<ul>${g.players.map((p,i)=>`<li>${badge(i)} ${esc(p.name)}: ${p.stones} stone${p.stones===1?'':'s'} left</li>`).join('')}</ul>`;
 const tileName=p=>`row ${p.r}, column ${p.c+1}`;
 
+// The lesson runs on the real rules, on a flat board with one drop.
+const STEPS=[
+  {h:'Water runs downhill',p:'Each round, a drop moves down one row to the lowest of the three tiles below it. The dashed line shows where this one is heading: farm 4.',b:'Next'},
+  {h:'Dig to lead it',p:'Your farm is number 5. Tap the glowing tile to dig it down by 1.',tile:[1,4]},
+  {h:'You moved the river',p:'That tile is now the lowest, so the drop is heading for your farm.',b:'Let the water run',run:'one'},
+  {h:'Water wears a path',p:'The drop wore that tile down from 3 to 2, so later drops will tend to follow it. Now imagine your farm already has three drops.',b:'Next',run:'fill'},
+  {h:'Four drops is a flood',p:'Three is the most a farm can hold. This drop would flood it and make it worth nothing. Tap the glowing tile to put a stone on it.',tile:[2,4],stone:true},
+  {h:'Farm saved',p:'The stone raised that tile by 2, so the drop turns away.',b:'Watch it run',run:'all'},
+  {h:'You are ready',p:'Your farm kept its three drops, worth 3 points. In a real game you have two secret farms, everyone moves in secret at the same time, and your rivals may try to flood you.',b:'Set up a game'}
+];
 const views={
   setup:()=>`<h2 tabindex="-1">Who wants the water?</h2><p>Steer the melt to your secret farms. Three drops make a harvest, and a fourth drowns it.</p>
     <div class="row" role="group" aria-label="Number of players">${[2,3,4].map(n=>`<button class="btn" data-do="count" data-n="${n}" id="n${n}" aria-pressed="${n===count}">${n} players</button>`).join('')}</div>
+    <div class="row" role="group" aria-label="Game length"><button class="btn" id="quick" data-do="len" data-q="1" aria-pressed="${quick}">Quick, 9 rounds</button><button class="btn" id="full" data-do="len" aria-pressed="${!quick}">Full, 15 rounds</button></div>
     ${names.slice(0,count).map((n,i)=>`<label for="name${i}">Player ${i+1}<input id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" value="${esc(n)}"></label>`).join('')}
-    <button class="btn go" data-do="start">Start game</button>`,
-  talk:()=>`<h2 tabindex="-1">Round ${g.round} of ${ROUNDS}: talk</h2><p>${g.news||'Bargain, threaten or lie. Nobody can see your contracts.'}</p>
-    <p>${g.round<=WATER?`${WATER-g.round+1} drops still to leave the spring.`:'The spring is dry. Only the drops on the mountain remain.'}</p>
+    <button class="btn go" data-do="start">Start game</button><button class="btn" data-do="learn" style="width:100%;margin-top:10px">New here? Learn in one minute</button>`,
+  tut:()=>{const s=STEPS[tut];return `<div class="dots" role="img" aria-label="Step ${tut+1} of ${STEPS.length}">${STEPS.map((_,i)=>`<i class="${i<=tut?'on':''}"></i>`).join('')}</div><h2 tabindex="-1">${s.h}</h2><p>${s.p}</p>${s.b?`<button class="btn go" data-do="step" ${busy?'disabled':''}>${s.b}</button>`:''}`},
+  talk:()=>`<h2 tabindex="-1">Round ${g.round} of ${g.rounds}: talk</h2><p>${g.news||'Bargain, threaten or lie. Nobody can see your contracts.'}</p>
+    <p>${g.round<=g.water?`${g.water-g.round+1} drops still to leave the spring.`:'The spring is dry. Only the drops on the mountain remain.'}</p>
     <p><b id="clock" aria-live="off"></b></p>${stoneList()}<button class="btn go" data-do="talked">Start planning</button>`,
   pass:()=>`<h2 tabindex="-1">Pass to ${esc(g.players[g.turn].name)}</h2><p>Everyone else, look away. The next screen shows secret contracts.</p>
     <button class="btn go" data-do="ready">I'm ${esc(g.players[g.turn].name)}</button>`,
@@ -218,19 +296,19 @@ const views={
     <button class="btn go" data-do="flow">Let the water run</button>`,
   end:()=>{
     const w=winners(g),order=g.players.map((p,i)=>({p,i})).sort((a,b)=>score(b.p,g.farms)-score(a.p,g.farms)||b.p.stones-a.p.stones);
-    return `<h2 tabindex="-1">${w.map(p=>esc(p.name)).join(' and ')} ${w.length>1?'share the win':'wins'}</h2>
-    <ul>${order.map(({p,i})=>`<li>${badge(i)} <b>${esc(p.name)}: ${score(p,g.farms)} points</b><br>Farms ${farmNames(p)}, ${p.stones} stone${p.stones===1?'':'s'} left</li>`).join('')}</ul>
+    return `${TROPHY}<h2 tabindex="-1" style="text-align:center">${w.map(p=>esc(p.name)).join(' and ')} ${w.length>1?'share the win':'wins'}</h2>
+    <ul>${order.map(({p,i})=>`<li>${badge(i)} <b>${esc(p.name)}: ${score(p,g.farms)} point${score(p,g.farms)===1?'':'s'}</b><div class="bar"><i style="width:${score(p,g.farms)/6*100}%;background:#ffd35c"></i></div>Farms ${farmNames(p)}, ${p.stones} stone${p.stones===1?'':'s'} left</li>`).join('')}</ul>
     <button class="btn go" data-do="start">Play again</button>`}
 };
 function panel(move){
   const id=document.activeElement?.id;
-  $('panel').innerHTML=views[g?g.phase:'setup']();
-  $('quit').hidden=!g;$('quit').textContent=asked?'Tap again to quit':g?.phase==='end'?'Change players':'Quit game';
+  $('panel').innerHTML=views[tut!==null?'tut':g?g.phase:'setup']();
+  $('quit').hidden=!g;$('quit').textContent=tut!==null?'Skip lesson':asked?'Tap again to quit':g?.phase==='end'?'Change players':'Quit game';
   if(move)$('panel').querySelector('h2').focus({preventScroll:true});else if(id&&$(id))$(id).focus();
 }
-function show(move,landed){
+function show(move,landed=[]){
   clearInterval(timer);
-  drawBoard();drawDrops(landed);panel(move);save();
+  drawBoard(landed);drawDrops(landed);panel(move);save();
   if(g?.phase==='talk'){
     left=30;
     const tick=()=>{$('clock').textContent=left>0?`${left} seconds to talk`:'Time is up';if(left--<=0)clearInterval(timer)};
@@ -239,7 +317,26 @@ function show(move,landed){
 }
 const acts={
   count(b){count=+b.dataset.n;panel();save()},
-  start(){g=newGame(names.slice(0,count).map((n,i)=>n.trim()||`Player ${i+1}`));show(true)},
+  start(){g=newGame(names.slice(0,count).map((n,i)=>n.trim()||`Player ${i+1}`),quick);tone(330,660,.25,'triangle');show(true)},
+  len(b){quick=!!b.dataset.q;panel();save()},
+  learn(){
+    g=newGame(['You']);g.h=g.h.map(r=>r.map(()=>4));g.players[0].farms=[4];g.water=0;g.phase='tut';g.drops=[{id:1,r:0,c:SPRING}];
+    tut=0;show(true);
+  },
+  step(){
+    if(busy)return;
+    const run=STEPS[tut].run;
+    if(tut===STEPS.length-1){tut=g=null;show(true);return}
+    tut++;
+    if(run==='all'){
+      busy=true;
+      const game=g,next=()=>{if(g!==game){busy=false;return}const landed=flow(g,false);tone(700,420,.12);busy=!landed.length;show(!busy,landed);if(busy)setTimeout(next,750)};
+      next();return;
+    }
+    if(run==='one'){flow(g,false);tone(700,420,.12)}
+    if(run==='fill')g.farms[4]=3;
+    show(true);
+  },
   talked(){g.plans=[];g.turn=0;g.phase='pass';show(true)},
   ready(){pick=null;stone=false;g.phase='plan';show(true)},
   dig(){stone=false;drawBoard();panel()},
@@ -249,26 +346,34 @@ const acts={
     if(g.turn===g.players.length){
       g.plans.forEach(p=>{if(p.stone)g.players[p.who].stones--});
       applyPlans(g,g.plans);g.phase='reveal';
+      g.plans.forEach((p,i)=>p.stone?tone(150,60,.25,'triangle',i*.12,.3):tone(260,120,.12,'square',i*.12,.05));
     }
     show(true);
   },
   flow(){
-    const landed=flow(g,g.round<=WATER);
+    const landed=flow(g,g.round<=g.water);
+    g.drops.forEach((d,i)=>tone(900-d.r*90,500-d.r*50,.1,'sine',i*.07));
+    landed.forEach(d=>g.farms[d.c]>FULL?tone(300,70,.6,'sawtooth',.7,.08):[660,880].forEach((f,i)=>tone(f,f,.15,'triangle',.7+i*.12)));
     g.news=landed.map(d=>g.farms[d.c]>FULL?`Farm ${d.c+1} has flooded.`:`Water reached farm ${d.c+1}.`).join(' ');
-    if(g.round===ROUNDS)g.phase='end';else{g.round++;g.phase='talk'}
+    if(g.round===g.rounds)g.phase='end';else{g.round++;g.phase='talk'}
     show(true,landed);
+    if(g.phase==='end'){fanfare();confetti(['#ffb38a','#4fd8ff','#ffd35c','#fff'])}
   }
 };
 $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b){asked=false;acts[b.dataset.do](b)}});
 $('panel').addEventListener('input',e=>{const i=e.target.dataset.name;if(i){names[i]=e.target.value;save()}});
 $('grid').addEventListener('click',e=>{
   const t=e.target.closest('button.tile');
+  if(t&&STEPS[tut]?.tile&&t.classList.contains('glow')){
+    const {tile:[r,c],stone}=STEPS[tut];applyPlans(g,[{r,c,stone}]);tone(stone?150:260,stone?60:120,.2,'triangle',0,.3);tut++;show(true);return;
+  }
   if(!t||g?.phase!=='plan')return;
+  tone(520,600,.05,'triangle');
   pick={r:+t.dataset.r,c:+t.dataset.c};drawBoard();panel();
 });
 $('quit').addEventListener('click',()=>{
-  if(!asked&&g.phase!=='end'){asked=true;$('quit').textContent='Tap again to quit';return}
-  asked=false;g=null;pick=null;show(true);
+  if(tut===null&&!asked&&g.phase!=='end'){asked=true;$('quit').textContent='Tap again to quit';return}
+  asked=busy=false;g=pick=tut=null;show(true);
 });
 show();
 }
