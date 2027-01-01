@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meltwater</title>
+<meta name="claude:search" content="Meltwater is a pass-and-play strategy game for 2 to 4 people on one device. Players secretly dig or place stones on a shared mountain to steer meltwater to the farms on their secret contracts, without flooding them. It shows a grid of clay-coloured tiles under snowy peaks, with water drops and a forecast of their route. A bluffing and planning board game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f3d4c;--deep:#092a36;--ink:#f4fbfc;--go:#ffb38a;--water:#4fd8ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+#sky{position:absolute;inset:0 0 auto;width:100%;height:270px;z-index:-1}
+header,main{max-width:1080px;margin:auto;padding-inline:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;color:#092a36}
+h1{font:400 clamp(28px,5vw,44px)/1.05 "Alfa Slab One",Georgia,serif;margin:0}
+h2{font:400 26px/1.15 "Alfa Slab One",Georgia,serif;margin:0 0 8px}
+h2:focus{outline:none}
+p{margin:0 0 12px}
+main{display:grid;gap:18px;padding-bottom:40px}
+#board{width:100%;max-width:600px;margin:auto}
+#grid{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--deep);border-radius:12px 12px 0 0;overflow:hidden}
+.tile{position:relative;height:clamp(46px,9vw,64px);border:2px solid var(--deep);border-radius:9px;padding:0;font:900 19px "Nunito Sans",sans-serif;display:grid;place-items:center}
+button.tile:not([aria-disabled=true]){cursor:pointer}
+.tile{justify-items:start;padding-left:clamp(4px,1vw,10px)}
+.tile.snow{background:#e9f6fa;place-items:end center;padding:0}
+.tile.pick{outline:4px solid #fff;outline-offset:-4px}
+.who{position:absolute;top:2px;right:2px;display:flex;flex-wrap:wrap;justify-content:end;gap:1px;max-width:34px}
+.who .badge:not(:only-child){min-width:16px;height:16px;padding:0}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;padding:0 5px;color:#fff;font:900 13px/1 "Nunito Sans",sans-serif}
+#paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#paths path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+#drops{position:absolute;inset:0;pointer-events:none}
+#drops i{position:absolute;width:18px;height:18px;margin:-9px;background:var(--water);border:3px solid #fff;border-radius:50% 0 50% 50%;transform:rotate(-45deg);box-shadow:0 2px 5px #0007;transition:left .6s,top .6s}
+#farms{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#173f22;border-radius:0 0 12px 12px;overflow:hidden;text-align:center;font-size:13px;line-height:1.25}
+#farms div{padding:4px 1px 6px;border:2px solid transparent}
+#farms .mine{background:#ffe08a;color:#2a2205;border-radius:9px}
+#farms svg{display:block;width:100%;height:38px}
+#farms b{display:block;font-size:15px}
+#panel{background:var(--deep);border-radius:12px;padding:18px}
+.btn,input{min-height:46px;border-radius:9px;font:700 16px "Nunito Sans",sans-serif}
+.btn{border:2px solid #7fb4c4;background:transparent;color:var(--ink);padding:8px 18px;cursor:pointer}
+.btn.go{background:var(--go);border-color:var(--go);color:#301204;width:100%;font-size:18px}
+.btn[aria-pressed=true]{background:#fff;color:#092a36;border-color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+header .btn{color:#092a36;border-color:#092a36;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header :focus-visible{outline-color:#092a36}
+input{width:100%;border:2px solid #7fb4c4;background:#fff;color:#092a36;padding:8px 12px}
+label{display:block;font-weight:700;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.row .btn{flex:1}
+ul{list-style:none;margin:0 0 14px;padding:0}
+li{padding:7px 0;border-top:1px solid #2c5c6b;overflow-wrap:anywhere}
+#rules{background:#164f61;border-radius:12px;padding:6px 18px}
+summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}
+#rules li{list-style:disc;border:0;padding:2px 0}#rules ul{padding-left:20px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,600px) minmax(0,1fr);align-items:start}#board{grid-row:span 2}}
+@media(prefers-reduced-motion:reduce){#drops i{transition:none}}
+</style>
+</head>
+<body>
+<svg id="sky" viewBox="0 0 1200 270" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc9a3"/><stop offset="1" stop-color="#ffe7c9"/></linearGradient></defs>
+<path fill="url(#dawn)" d="M0 0h1200v270H0z"/><circle cx="880" cy="86" r="34" fill="#fff4df"/>
+<path fill="#b9d8dc" d="M0 170Q90 110 170 128T330 92L450 150 590 78 740 160 900 108 1060 150 1200 96V270H0z"/>
+<path fill="#5a9dad" d="M0 205 140 150 270 190 430 112 600 200 780 128 930 192 1090 138 1200 180V270H0z"/>
+<path fill="#eefafc" d="M430 112 375 139 405 135 428 152 452 136 492 144zM780 128 722 152 757 149 780 164 804 148 835 151zM1090 138 1042 153 1073 153 1092 164 1112 151 1132 150z"/>
+<path fill="#0f3d4c" d="M0 232Q150 190 310 218T620 212T920 220T1200 200V271H0z"/>
+</svg>
+<header><h1>Meltwater</h1><button class="btn" id="quit" hidden>Quit game</button></header>
+<main>
+<section id="board" aria-label="Mountain">
+<div id="grid"><svg id="paths" viewBox="0 0 70 60" preserveAspectRatio="none" aria-hidden="true"></svg><div id="drops" aria-hidden="true"></div></div>
+<div id="farms"></div>
+</section>
+<section id="panel" aria-live="polite"></section>
+<details id="rules"><summary>How to play</summary>
+<ul>
+<li>You hold two secret farm contracts. Another player may share one.</li>
+<li>Each round everyone secretly picks one tile: dig it (height −1) or place a stone (height +2). You have four stones for the whole game.</li>
+<li>All changes are revealed and applied together. Then every drop moves down one row, to the lowest of the three tiles below it. Ties go straight, then left.</li>
+<li>Water wears away 1 height from each tile it enters, so routes tend to repeat. The bottom row is the exception: a drop leaves silt there, raising it by 1.</li>
+<li>A new drop leaves the spring in rounds 1 to 10 and takes five more rounds to reach a farm. The game ends after round 15.</li>
+<li>Each drop on your farms is worth 1 point. A fourth drop floods the farm, making it worth 0 to everyone.</li>
+<li>Highest score wins. Ties go to whoever has more stones left.</li>
+<li>Dashed lines show where drops will go if nothing else changes. While you plan, they include your own move.</li>
+</ul></details>
+</main>
+
+<script id="logic">
+const W=7,H=6,ROUNDS=15,WATER=10,SPRING=3,FULL=3;
+
+function newGame(names,rnd=Math.random){
+  let hands;
+  do{
+    const deck=[...Array(W*2).keys()].map(i=>i%W);
+    for(let i=deck.length-1;i;i--){const j=Math.floor(rnd()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    hands=names.map((_,i)=>deck.slice(i*2,i*2+2).sort());
+  }while(hands.some(h=>h[0]===h[1]));
+  return {round:1,phase:'talk',turn:0,plans:[],drops:[],farms:Array(W).fill(0),
+    h:Array.from({length:H},()=>Array.from({length:W},()=>3+Math.floor(rnd()*4))),
+    players:names.map((name,i)=>({name,farms:hands[i],stones:4}))};
+}
+// Sum every change before clamping, so the order of players never matters.
+function applyPlans(g,plans){
+  const sum={};
+  for(const p of plans){const k=p.r*W+p.c;sum[k]=(sum[k]||0)+(p.stone?2:-1)}
+  for(const k in sum){const r=Math.floor(k/W),c=k%W;g.h[r][c]=Math.max(0,g.h[r][c]+sum[k])}
+}
+function flow(g,enter){
+  for(const d of g.drops){
+    const row=g.h[d.r+1];
+    let to=d.c;
+    for(const c of [d.c-1,d.c+1])if(c>=0&&c<W&&row[c]<row[to])to=c;
+    d.r++;d.c=to;
+    // Silt on the last row stops every drop piling into one farm (see bot results in test.mjs).
+    if(d.r===H-1){row[to]++;g.farms[to]++}else row[to]=Math.max(0,row[to]-1);
+  }
+  const landed=g.drops.filter(d=>d.r===H-1);
+  g.drops=g.drops.filter(d=>d.r<H-1);
+  if(enter)g.drops.push({id:g.round,r:0,c:SPRING});
+  return landed;
+}
+function forecast(g,plans=[]){
+  const s=structuredClone(g),paths={};
+  applyPlans(s,plans);
+  for(const d of s.drops)paths[d.id]=[[d.r,d.c]];
+  let enter=s.round<=WATER;
+  while(s.drops.length||enter){
+    const landed=flow(s,enter);enter=false;
+    for(const d of [...landed,...s.drops])(paths[d.id]??=[]).push([d.r,d.c]);
+  }
+  return {paths,farms:s.farms};
+}
+const worth=n=>n>FULL?0:n;
+const score=(p,farms)=>p.farms.reduce((s,f)=>s+worth(farms[f]),0);
+function winners(g){
+  const key=p=>score(p,g.farms)*10+p.stones,best=Math.max(...g.players.map(key));
+  return g.players.filter(p=>key(p)===best);
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),KEY='meltwater-v1';
+const COL=['#b3246b','#5b34c9','#0a6b45','#b33c08'];
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const badge=i=>`<span class="badge" style="background:${COL[i]}">${i+1}</span>`;
+const farmNames=p=>p.farms.map(f=>f+1).join(' and ');
+let g=null,pick=null,stone=false,timer=0,left=30,names=['Player 1','Player 2','Player 3','Player 4'],count=2,asked=false;
+const demo=newGame(['a','b']);
+
+try{
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(s){g=s.g;names=s.names;count=s.count;if(g?.phase==='plan')g.phase='pass'}
+}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({g,names,count}))}catch{}};
+
+function farmArt(n){
+  if(n>FULL)return `<svg viewBox="0 0 60 38" aria-hidden="true"><path fill="#b8452f" d="M18 20 30 9l12 11v6H18z"/><path fill="#4fd8ff" d="M0 23q8-6 15 0t15 0 15 0 15 0v15H0z"/></svg>`;
+  const stalk=i=>{const x=12+i*18;return i<n
+    ?`<path stroke="#f2b632" stroke-width="3" fill="none" d="M${x} 31V9m0 9q-8-1-7-8m7 8q8-1 7-8m-7 16q-8-1-7-8m7 8q8-1 7-8"/>`
+    :`<path stroke="#79b767" stroke-width="2.5" fill="none" d="M${x} 31v-6q-5 0-5-4m5 4q5 0 5-4"/>`};
+  return `<svg viewBox="0 0 60 38" aria-hidden="true"><path fill="#6b3d22" d="M0 30q30-5 60 0v8H0z"/>${[0,1,2].map(stalk).join('')}</svg>`;
+}
+const myPlan=()=>pick&&{...pick,stone,who:g.turn};
+
+function drawBoard(){
+  const s=g||demo,plan=g?.phase==='plan',mine=plan?myPlan():null,focus=document.activeElement?.id;
+  const shown=g?.phase==='reveal'||g?.phase==='talk'||g?.phase==='end'?g.plans:mine?[mine]:[];
+  document.querySelectorAll('.tile').forEach(t=>t.remove());
+  $('paths').insertAdjacentHTML('beforebegin',s.h.map((row,r)=>row.map((h,c)=>{
+    if(!r)return `<div class="tile snow" style="color:#092a36;font-size:13px">${c===SPRING?'Spring':''}</div>`;
+    const t=Math.min(h,9)/9,who=shown.filter(p=>p.r===r&&p.c===c);
+    return `<button class="tile${mine&&who.length?' pick':''}" id="t${r}-${c}" data-r="${r}" data-c="${c}" aria-disabled="${!plan}" ${plan?'':'tabindex="-1"'} aria-label="Row ${r}, column ${c+1}, height ${h}"
+      style="background:color-mix(in oklab,#f6dfb4 ${t*100}%,#6a2f22);color:${h>4?'#2b120a':'#fff'};box-shadow:inset 0 -${2+Math.min(h,9)}px 0 #2b120a55">${h}<span class="who">${who.map(p=>`<span class="badge" style="background:${COL[p.who]}">${who.length>1?(p.stone?'+':'−'):p.stone?'+2':'−1'}</span>`).join('')}</span></button>`;
+  }).join('')).join(''));
+  const f=g&&g.phase!=='end'?forecast(g,mine?[mine]:[]):{paths:{}};
+  $('paths').innerHTML=Object.values(f.paths).map(p=>{
+    const d='M'+p.map(([r,c])=>`${c*10+5} ${r*10+5}`).join('L');
+    return `<path d="${d}" stroke="#06222c" stroke-width="6" opacity=".55"/><path d="${d}" stroke="#4fd8ff" stroke-width="3" stroke-dasharray="6 6"/>`;
+  }).join('');
+  const me=plan?g.players[g.turn].farms:[];
+  $('farms').innerHTML=s.farms.map((n,i)=>`<div class="${me.includes(i)?'mine':''}">${farmArt(n)}<b>${i+1}</b>${n>FULL?'Flooded':n+' of 3'}${me.includes(i)?'<br>Yours':''}</div>`).join('');
+  if(focus?.startsWith('t')&&$(focus))$(focus).focus();
+}
+function drawDrops(landed=[]){
+  const all=g?[...g.drops,...landed]:[],box=$('drops');
+  for(const el of [...box.children])if(!all.some(d=>'d'+d.id===el.id))el.remove();
+  for(const d of all){
+    let el=$('d'+d.id);
+    if(!el){el=document.createElement('i');el.id='d'+d.id;box.append(el)}
+    el.style.left=(d.c+.5)/W*100+'%';el.style.top=(d.r+.5)/H*100+'%';
+  }
+}
+const stoneList=()=>`<ul>${g.players.map((p,i)=>`<li>${badge(i)} ${esc(p.name)}: ${p.stones} stone${p.stones===1?'':'s'} left</li>`).join('')}</ul>`;
+const tileName=p=>`row ${p.r}, column ${p.c+1}`;
+
+const views={
+  setup:()=>`<h2 tabindex="-1">Who wants the water?</h2><p>Steer the melt to your secret farms. Three drops make a harvest, and a fourth drowns it.</p>
+    <div class="row" role="group" aria-label="Number of players">${[2,3,4].map(n=>`<button class="btn" data-do="count" data-n="${n}" id="n${n}" aria-pressed="${n===count}">${n} players</button>`).join('')}</div>
+    ${names.slice(0,count).map((n,i)=>`<label for="name${i}">Player ${i+1}<input id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" value="${esc(n)}"></label>`).join('')}
+    <button class="btn go" data-do="start">Start game</button>`,
+  talk:()=>`<h2 tabindex="-1">Round ${g.round} of ${ROUNDS}: talk</h2><p>${g.news||'Bargain, threaten or lie. Nobody can see your contracts.'}</p>
+    <p>${g.round<=WATER?`${WATER-g.round+1} drops still to leave the spring.`:'The spring is dry. Only the drops on the mountain remain.'}</p>
+    <p><b id="clock" aria-live="off"></b></p>${stoneList()}<button class="btn go" data-do="talked">Start planning</button>`,
+  pass:()=>`<h2 tabindex="-1">Pass to ${esc(g.players[g.turn].name)}</h2><p>Everyone else, look away. The next screen shows secret contracts.</p>
+    <button class="btn go" data-do="ready">I'm ${esc(g.players[g.turn].name)}</button>`,
+  plan:()=>{
+    const p=g.players[g.turn],bad=pick&&!stone&&!g.h[pick.r][pick.c];
+    return `<h2 tabindex="-1">${badge(g.turn)} ${esc(p.name)}, pick a tile</h2><p>Your farms are <b>${farmNames(p)}</b>, worth ${score(p,g.farms)} now and ${score(p,forecast(g,pick?[myPlan()]:[]).farms)} if the drops follow the dashed lines.</p>
+    <div class="row" role="group" aria-label="Action"><button class="btn" id="dig" data-do="dig" aria-pressed="${!stone}">Dig −1</button>
+    <button class="btn" id="stone" data-do="stone" aria-pressed="${stone}" ${p.stones?'':'disabled'}>Stone +2 (${p.stones} left)</button></div>
+    <p>${bad?'That tile is already at 0. Pick another to dig.':pick?`${stone?'Stone on':'Dig'} ${tileName(pick)}.`:'Tap any numbered tile on the mountain.'}</p>
+    <button class="btn go" id="lock" data-do="lock" ${!pick||bad?'disabled':''}>Lock in and hide</button>`},
+  reveal:()=>`<h2 tabindex="-1">Round ${g.round}: reveal</h2><ul>${g.plans.map(p=>`<li>${badge(p.who)} ${esc(g.players[p.who].name)} ${p.stone?'placed a stone on':'dug'} ${tileName(p)}</li>`).join('')}</ul>
+    <button class="btn go" data-do="flow">Let the water run</button>`,
+  end:()=>{
+    const w=winners(g),order=g.players.map((p,i)=>({p,i})).sort((a,b)=>score(b.p,g.farms)-score(a.p,g.farms)||b.p.stones-a.p.stones);
+    return `<h2 tabindex="-1">${w.map(p=>esc(p.name)).join(' and ')} ${w.length>1?'share the win':'wins'}</h2>
+    <ul>${order.map(({p,i})=>`<li>${badge(i)} <b>${esc(p.name)}: ${score(p,g.farms)} points</b><br>Farms ${farmNames(p)}, ${p.stones} stone${p.stones===1?'':'s'} left</li>`).join('')}</ul>
+    <button class="btn go" data-do="start">Play again</button>`}
+};
+function panel(move){
+  const id=document.activeElement?.id;
+  $('panel').innerHTML=views[g?g.phase:'setup']();
+  $('quit').hidden=!g;$('quit').textContent=asked?'Tap again to quit':g?.phase==='end'?'Change players':'Quit game';
+  if(move)$('panel').querySelector('h2').focus({preventScroll:true});else if(id&&$(id))$(id).focus();
+}
+function show(move,landed){
+  clearInterval(timer);
+  drawBoard();drawDrops(landed);panel(move);save();
+  if(g?.phase==='talk'){
+    left=30;
+    const tick=()=>{$('clock').textContent=left>0?`${left} seconds to talk`:'Time is up';if(left--<=0)clearInterval(timer)};
+    tick();timer=setInterval(tick,1000);
+  }
+}
+const acts={
+  count(b){count=+b.dataset.n;panel();save()},
+  start(){g=newGame(names.slice(0,count).map((n,i)=>n.trim()||`Player ${i+1}`));show(true)},
+  talked(){g.plans=[];g.turn=0;g.phase='pass';show(true)},
+  ready(){pick=null;stone=false;g.phase='plan';show(true)},
+  dig(){stone=false;drawBoard();panel()},
+  stone(){stone=true;drawBoard();panel()},
+  lock(){
+    g.plans.push(myPlan());pick=null;g.turn++;g.phase='pass';
+    if(g.turn===g.players.length){
+      g.plans.forEach(p=>{if(p.stone)g.players[p.who].stones--});
+      applyPlans(g,g.plans);g.phase='reveal';
+    }
+    show(true);
+  },
+  flow(){
+    const landed=flow(g,g.round<=WATER);
+    g.news=landed.map(d=>g.farms[d.c]>FULL?`Farm ${d.c+1} has flooded.`:`Water reached farm ${d.c+1}.`).join(' ');
+    if(g.round===ROUNDS)g.phase='end';else{g.round++;g.phase='talk'}
+    show(true,landed);
+  }
+};
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b){asked=false;acts[b.dataset.do](b)}});
+$('panel').addEventListener('input',e=>{const i=e.target.dataset.name;if(i){names[i]=e.target.value;save()}});
+$('grid').addEventListener('click',e=>{
+  const t=e.target.closest('button.tile');
+  if(!t||g?.phase!=='plan')return;
+  pick={r:+t.dataset.r,c:+t.dataset.c};drawBoard();panel();
+});
+$('quit').addEventListener('click',()=>{
+  if(!asked&&g.phase!=='end'){asked=true;$('quit').textContent='Tap again to quit';return}
+  asked=false;g=null;pick=null;show(true);
+});
+show();
+}
+</script>
+</body>
+</html>
